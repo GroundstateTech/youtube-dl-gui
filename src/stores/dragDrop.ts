@@ -37,7 +37,7 @@ export const useDragDropStore = defineStore('dragDrop', () => {
     const parsedFiles = [];
     for (const file of supportedFiles) {
       try {
-        parsedFiles.push(parseUrlFileText(await file.text()));
+        parsedFiles.push(parseUrlFileText(await file.text(), file.name));
       } catch {
         const toast = getUrlImportReadErrorToast();
         toastStore.showToast(toast.message, { style: toast.style });

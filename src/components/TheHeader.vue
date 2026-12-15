@@ -210,7 +210,7 @@ async function handleFileSelection(event: Event) {
 
   try {
     const text = await file.text();
-    await processParsedUrls(parseUrlFileText(text), fileImportImmediateDownload.value);
+    await processParsedUrls(parseUrlFileText(text, file.name), fileImportImmediateDownload.value);
   } catch {
     const toast = getUrlImportReadErrorToast();
     toastStore.showToast(toast.message, { style: toast.style });
