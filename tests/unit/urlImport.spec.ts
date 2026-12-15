@@ -40,3 +40,20 @@ describe('urlImport', () => {
     expect(result.skipped).toBe(3);
   });
 });
+
+describe('CSV column boundaries', () => {
+  it('keeps notes out of a URL and separates adjacent URL columns', () => {
+    const text = 'title,url,notes\nExample,https://example.org/watch?v=1,single video\n'
+      + 'Two,https://example.org/a,https://example.org/b';
+    expect(parseUrlFileText(text, 'list.CSV')).toEqual({
+      urls: ['https://example.org/watch?v=1', 'https://example.org/a', 'https://example.org/b'],
+      skipped: 0,
+    });
+  });
+
+  it('preserves commas within quoted fields and plain text links', () => {
+    const url = 'https://example.org/watch?ids=1,2';
+    expect(parseUrlFileText(`"A ""quoted"" title","${url}",notes`, 'list.csv').urls).toEqual([url]);
+    expect(parseUrlFileText(url, 'list.txt').urls).toEqual([url]);
+  });
+});

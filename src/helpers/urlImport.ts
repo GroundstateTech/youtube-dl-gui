@@ -34,7 +34,18 @@ export function parseUrlInputText(text: string): ParsedUrlImport {
   return { urls, skipped };
 }
 
-export function parseUrlFileText(text: string): ParsedUrlImport {
+// Treat only unquoted CSV delimiters as field breaks. A doubled quote
+// toggles twice, leaving the parser in the same field.
+function splitCsvColumns(text: string): string {
+  let quoted = false;
+  return text.replace(/[",]/g, (character) => {
+    if (character === '"') quoted = !quoted;
+    return character === ',' && !quoted ? '\n' : character;
+  });
+}
+
+export function parseUrlFileText(content: string, filename = ''): ParsedUrlImport {
+  const text = filename.toLowerCase().endsWith('.csv') ? splitCsvColumns(content) : content;
   const matches = text.match(URL_MATCHER) ?? [];
   const urls = unique(
     matches
